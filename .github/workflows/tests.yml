@@ -1,0 +1,26 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ["3.9", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Unit, end-to-end and CLI tests
+        run: python -m unittest discover -v -s tests -t .
+      - name: Install and smoke-test the command-line tool
+        run: |
+          python -m pip install .
+          pgara check benchmarks/05_rarebranch.mc
+          pgara compare benchmarks/05_rarebranch.mc --train "7 10" --test "13 10" -k 4 --no-color
