@@ -90,6 +90,25 @@ class CLITests(unittest.TestCase):
         self.assertEqual(cli("--no-color", "check", path)[0], 0)
         self.assertEqual(cli("check", path, "--no-color")[0], 0)
 
+    def test_non_unicode_console_does_not_crash(self):
+        # Simulate a Windows cp1252 console: compare and ast must fall back to ASCII.
+        import pgara.cli as cli_mod
+        raw = io.BytesIO()
+        stream = io.TextIOWrapper(raw, encoding="cp1252")
+        saved, saved_sym = sys.stdout, cli_mod.SYM
+        sys.stdout = stream
+        try:
+            code = main(["compare", os.path.join(BENCH, "05_rarebranch.mc"), "-i", "7 10", "--no-color"])
+            code2 = main(["ast", os.path.join(BENCH, "01_straightline.mc")])
+            stream.flush()
+        finally:
+            sys.stdout = saved
+            cli_mod.SYM = saved_sym
+        self.assertEqual((code, code2), (0, 0))
+        text = raw.getvalue().decode("cp1252")
+        self.assertIn("Linear scan", text)
+        self.assertIn("`-- ", text)
+
     def test_missing_file(self):
         code, _, err = cli("check", "does_not_exist.mc")
         self.assertEqual(code, 2)

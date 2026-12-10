@@ -28,6 +28,26 @@ ALL_ALLOCATORS = list(regalloc.ALLOCATORS) + list(regalloc.EXTRA_ALLOCATORS)
 _COLOR = {"red": "31", "yellow": "33", "green": "32", "bold": "1", "dim": "2", "cyan": "36"}
 _use_color = False
 
+# Symbols, with ASCII fallbacks for consoles that cannot print Unicode (e.g. cp1252 on Windows).
+SYM = {"ok": "✓", "bad": "✗", "tee": "├── ", "last": "└── ", "pipe": "│   "}
+ASCII_SYM = {"ok": "ok", "bad": "XX", "tee": "|-- ", "last": "`-- ", "pipe": "|   "}
+
+
+def _setup_streams():
+    """Never crash on an unprintable character; fall back to ASCII symbols if needed."""
+    global SYM
+    for stream in (sys.stdout, sys.stderr):
+        enc = getattr(stream, "encoding", None) or "ascii"
+        try:
+            "".join(SYM.values()).encode(enc)
+        except (UnicodeEncodeError, LookupError):
+            SYM = ASCII_SYM
+        if hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(errors="replace")
+            except (ValueError, OSError):
+                pass
+
 
 def c(text, color):
     if not _use_color:
@@ -101,11 +121,11 @@ def cmd_ast(args):
         return 0
 
     def walk(node, prefix, last, root):
-        branch = "" if root else ("└── " if last else "├── ")
+        branch = "" if root else (SYM["last"] if last else SYM["tee"])
         typ = f"  {c(':' + node['type'], 'dim')}" if node.get("type") else ""
         print(f"{prefix}{branch}{node['label']}{typ}")
         kids = node.get("children", [])
-        ext = "" if root else ("    " if last else "│   ")
+        ext = "" if root else ("    " if last else SYM["pipe"])
         for i, ch in enumerate(kids):
             walk(ch, prefix + ext, i == len(kids) - 1, False)
 
@@ -181,7 +201,7 @@ def cmd_compare(args):
         print(f"{'allocator':32s} {'cycles':>10s} {'vs LS':>7s} {'spill ops':>10s} "
               f"{'reg util':>8s} {'size':>5s}  ok")
         for a, s in sorted(rows, key=lambda x: x[1]["cycles"]):
-            mark = c("✓", "green") if s["matches_reference"] else c("✗", "red")
+            mark = c(SYM["ok"], "green") if s["matches_reference"] else c(SYM["bad"], "red")
             ok &= s["matches_reference"]
             cyc = f"{s['cycles']:>10d}"
             if s["cycles"] == best:
@@ -277,6 +297,7 @@ def build_parser():
 
 def main(argv=None):
     global _use_color
+    _setup_streams()
     args = build_parser().parse_args(argv)
     _use_color = sys.stdout.isatty() and not (args.no_color or getattr(args, "no_color_sub", False))
     try:
