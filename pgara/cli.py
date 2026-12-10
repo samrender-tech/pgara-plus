@@ -243,6 +243,7 @@ def build_parser():
         p = sub.add_parser(name, help=help_)
         p.add_argument("file", help="MiniC source file ('-' for stdin)")
         p.set_defaults(func=func)
+        p.add_argument("--no-color", action="store_true", dest="no_color_sub", help="disable coloured output")
         if compile_opts:
             p.add_argument("-k", type=int, default=4, help="number of allocatable registers (default 4)")
             p.add_argument("-O", "--opt", type=int, default=2, choices=[0, 1, 2], help="optimisation level")
@@ -277,7 +278,7 @@ def build_parser():
 def main(argv=None):
     global _use_color
     args = build_parser().parse_args(argv)
-    _use_color = sys.stdout.isatty() and not args.no_color
+    _use_color = sys.stdout.isatty() and not (args.no_color or getattr(args, "no_color_sub", False))
     try:
         return args.func(args)
     except FileNotFoundError as e:

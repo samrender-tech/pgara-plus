@@ -85,6 +85,11 @@ class CLITests(unittest.TestCase):
         self.assertTrue(out.startswith('graph "main"'))
         self.assertIn("--", out)
 
+    def test_no_color_before_or_after_command(self):
+        path = os.path.join(BENCH, "01_straightline.mc")
+        self.assertEqual(cli("--no-color", "check", path)[0], 0)
+        self.assertEqual(cli("check", path, "--no-color")[0], 0)
+
     def test_missing_file(self):
         code, _, err = cli("check", "does_not_exist.mc")
         self.assertEqual(code, 2)

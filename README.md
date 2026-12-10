@@ -34,7 +34,7 @@ v1.1 adds bitwise and shift operators, a command-line compiler, Graphviz export,
 ```
 pgara/            compiler: lexer, parser, semantic, irgen, cfg, ssa, optimize, interp,
                   regalloc (PGARA + 6 baselines), codegen, simulator, pipeline, bench, experiments
-tests/            41 unit, end-to-end and CLI tests
+tests/            42 unit, end-to-end and CLI tests
 examples/         extra MiniC programs (bitwise operators) shown in the GUI
 benchmarks/       original suite (10) · extra/ independent suite (7, MiBench/BEEBS) · tuning/ (5)
 datasets/         inputs and reference outputs of every program (generated, verified)
@@ -105,7 +105,7 @@ The allocators are PGARA, Static-Prior PGARA, profiled-frequency priority (ablat
 
 ### Verified in a fresh environment
 
-A fresh clone was set up in a clean Python 3 environment with no extra packages. `scripts/setup.sh`, `scripts/run_tests.sh` (27 tests at v1.0.0, OK; 41 tests at v1.1.0) and `scripts/run_experiments.sh main` all ran successfully, and `results/v2/main.json` was reproduced exactly.
+A fresh clone was set up in a clean Python 3 environment with no extra packages. `scripts/setup.sh`, `scripts/run_tests.sh` (27 tests at v1.0.0, OK; 42 tests at v1.1.0) and `scripts/run_experiments.sh main` all ran successfully, and `results/v2/main.json` was reproduced exactly.
 
 ---
 
@@ -115,8 +115,8 @@ A fresh clone was set up in a clean Python 3 environment with no extra packages.
 - **Command-line tool**: `python3 -m pgara`, or `pgara` after `pip install .`. See [Command line](#command-line).
 - **Graphviz export** of control-flow graphs and colour-coded interference graphs (`pgara dot`).
 - **Two new example programs** in `examples/` (popcount/hash and a xorshift generator), also selectable in the GUI.
-- **14 new tests** (`tests/test_bitwise.py`, `tests/test_cli.py`), and `scripts/run_tests.sh` now discovers every test file.
-- **Continuous integration**: GitHub Actions runs the tests on Linux, macOS and Windows with Python 3.9 and 3.13.
+- **15 new tests** (`tests/test_bitwise.py`, `tests/test_cli.py`), and `scripts/run_tests.sh` now discovers every test file.
+- **Continuous integration**: GitHub Actions runs the tests on Linux, macOS and Windows with Python 3.10 and 3.14.
 - **Packaging**: `pyproject.toml`, so `pip install .` installs the `pgara` command. There are still no runtime dependencies.
 
 These additions leave the benchmark programs untouched: `python3 -m pgara.bench` gives the same cycle counts as v1.0.0, so every number in the manuscript still holds.
